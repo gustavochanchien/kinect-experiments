@@ -1,0 +1,53 @@
+<ProjectMetaData timestamp="2026-02-04T01:27:49-07:00">
+    <ProjectName>Kinect v1 Depth Stream on Apple Silicon</ProjectName>
+    <HostSystem>
+        <Machine>MacBook Air M4</Machine>
+        <Architecture>ARM64 (Apple Silicon)</Architecture>
+        <OS>macOS Sequoia (or later)</OS>
+        <Shell>zsh</Shell>
+    </HostSystem>
+
+    <HardwareInterface>
+        <Device>Xbox 360 Kinect Sensor (Model 1414)</Device>
+        <ConnectionChain>
+            <Component type="Sensor">Kinect Head Unit</Component>
+            <Component type="Adapter">12V Power + USB Splitter Cable</Component>
+            <Component type="Power">Wall Outlet (12V Supply)</Component>
+            <Component type="Data">USB-A to USB-C Adapter -> Host Port</Component>
+        </ConnectionChain>
+    </HardwareInterface>
+
+    <SoftwareEnvironment>
+        <PythonVersion>3.9+</PythonVersion>
+        <VirtualEnvPath>~/Desktop/Projects/GitHub/kinect-experiment/venv</VirtualEnvPath>
+        <PackageManager>pip 26.0</PackageManager>
+    </SoftwareEnvironment>
+
+    <DependencyStack>
+        <SystemLibrary source="Homebrew">libfreenect (0.7.5)</SystemLibrary>
+        <SystemLibrary source="Homebrew">libusb</SystemLibrary>
+        <PythonPackage>numpy</PythonPackage>
+        <PythonPackage>opencv-python</PythonPackage>
+        <PythonPackage version="0.29.37" note="CRITICAL: Must be < 3.0">cython</PythonPackage>
+        <PythonPackage source="local_build">freenect</PythonPackage>
+    </DependencyStack>
+
+    <BuildConfiguration>
+        <Description>Manual compilation of C-extensions required due to legacy driver code.</Description>
+        <SourceLocation>./freenect_source/wrappers/python</SourceLocation>
+        <BuildMethod>python3 setup.py install</BuildMethod>
+        <EnvironmentVariables>
+            <Variable name="ARCHFLAGS" value="-arch arm64" note="Forces ARM build, ignores x86_64" />
+            <Variable name="CFLAGS" value="-I/opt/homebrew/include/libfreenect" />
+            <Variable name="LDFLAGS" value="-L/opt/homebrew/lib" />
+            <Variable name="LIBRARY_PATH" value="/opt/homebrew/lib:$LIBRARY_PATH" note="Required for linker to find dylib" />
+            <Variable name="CPATH" value="/opt/homebrew/include/libfreenect:$CPATH" />
+        </EnvironmentVariables>
+    </BuildConfiguration>
+
+    <ExecutionInstructions>
+        <Step sequence="1">Connect Hardware (Power first, then USB)</Step>
+        <Step sequence="2">Activate Environment: source venv/bin/activate</Step>
+        <Step sequence="3">Run Script: python depth_viewer.py</Step>
+    </ExecutionInstructions>
+</ProjectMetaData>

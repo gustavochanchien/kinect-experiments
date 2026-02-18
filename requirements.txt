@@ -1,0 +1,7 @@
+numpy
+opencv-python
+cython
+open3d
+pygame
+numpy
+noise
